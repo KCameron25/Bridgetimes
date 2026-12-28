@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fleetwood tides and bridge</title>
+<meta name="claude:search" content="Fleetwood tide times app showing high and low tides and when the marina swing bridge is open or closed to people crossing. Shows live bridge status, a tide curve for the day, search by date and a full month table. Also known as a tide table or bridge times checker.">
+<meta name="description" content="See when the Fleetwood marina bridge should be open or closed, with high and low tide times for any date or month.">
+<meta property="og:type" content="website"><meta property="og:title" content="Fleetwood tides and bridge"><meta property="og:description" content="See when the Fleetwood marina bridge should be open or closed, with high and low tide times for any date or month.">
+<meta property="og:url" content="https://kcameron25.github.io/Bridgetimes/"><meta property="og:image" content="https://kcameron25.github.io/Bridgetimes/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Fleetwood tides and bridge times"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--ink:light-dark(#10292d,#eef6f5);--soft:light-dark(#4a6165,#a9c0c2);--line:light-dark(#cbd9da,#2b484d);--red:light-dark(#b92a1f,#ff9284);--sel:light-dark(#fbeecb,#24474d);--sea:#0d4a52;--sand:#f6dfa4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.tm{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h2{font-size:32px}.in{max-width:1000px;margin:auto;padding:0 16px}
+button,input{font:600 16px Barlow,system-ui,sans-serif;min-height:46px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
+button{cursor:pointer}:focus-visible{outline:3px solid #e8a917;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sea);color:#fff;padding:22px 0 24px}header h1{font-size:22px;font-weight:600}
+.big{font-size:clamp(38px,10.5vw,76px);margin:14px 0 6px}.sub{font-size:19px;margin:0}
+.next{display:flex;flex-wrap:wrap;gap:4px 28px;margin:14px 0 0;color:#d9ebea}.next b{color:#fff}
+.warn{margin:16px 0 0;padding-top:12px;border-top:1px solid #ffffff55;font-size:16px;max-width:62ch}header.shut{background:#a3261c}header.shut .next{color:#ffe3de}
+</style>
+<header id="hero"><div class="in"><h1>Fleetwood tides and bridge</h1>
+<div aria-live="polite"><p class="big" id="state">Loading…</p><p class="sub" id="until"></p></div>
+<p class="next"><span id="nh"></span><span id="nl"></span></p>
+<p class="warn">Calculated times, not a live feed. Allow at least 10 minutes either side, and always follow signs and signals at the bridge.</p></div></header>
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;align-items:end}.pick label{flex:1 1 170px;font-weight:600;font-size:15px}.pick input{display:block;width:100%;margin-top:4px}
+section{padding:28px 0}@media(max-width:600px){.pick label{flex-basis:100%}.pick button{flex:1}}@media(min-width:601px){.pick label{max-width:260px}}#cv{display:block;width:100%;height:230px;margin:6px 0 4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px 40px;margin-top:18px}
+h3{margin:0 0 4px;font-size:18px}ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding:9px 0}
+.tm{font-size:27px;font-variant-numeric:tabular-nums}.red{color:var(--red)}a{color:inherit;text-underline-offset:3px}.note{color:var(--soft);font-size:15px;max-width:68ch}
+</style>
+<section><div class="in"><h2 id="dh">Day</h2>
+<div class="pick"><label for="date">Search by date<input type="date" id="date" min="2020-01-01" max="2045-12-31"></label><button id="prev" aria-label="Previous day">Previous</button><button id="today">Today</button><button id="nxt" aria-label="Next day">Next</button></div>
+<svg id="cv" role="img" aria-label="Tide height through the day, with bridge closures shaded"></svg>
+<div class="two"><div><h3>High and low tides</h3><ul id="tl"></ul></div><div><h3>Bridge for people crossing</h3><ul id="bl"></ul></div></div>
+<p class="note" id="chk"></p></div></section>
+<style>
+#msec{border-top:1px solid var(--line)}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:left;font-size:15px;padding:8px 6px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}td span{display:block;white-space:nowrap}tr.on td{background:var(--sel)}
+td button{border:0;background:none;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px;min-width:44px}
+@media(max-width:600px){table{font-size:15px}td,th{padding-inline:3px}td button{font-size:15px}}
+</style>
+<section id="msec"><div class="in"><h2 id="mh">Month</h2>
+<div class="pick"><label for="month">Search by month<input type="month" id="month" min="2020-01" max="2045-12" placeholder="YYYY-MM"></label><button id="mp">Previous</button><button id="mn">Next</button></div>
+<table><thead><tr><th>Day</th><th>High</th><th>Low</th><th>Bridge closed</th></tr></thead><tbody id="mb"></tbody></table>
+<p class="note">The bridge is taken as closed from 2 hours before each high tide until 2 hours after. Times are UK local time, including British Summer Time.</p>
+<p class="note">These are calculated predictions, not a live feed from the bridge or a tide website. High tides came within 9 minutes of published Fleetwood times on nine test days, so allow some leeway. Weather, maintenance and boat traffic can change bridge times. Not for navigation or for judging whether the beach is safe.</p>
+<p class="note">Tidal data: Heysham gauge, <a href="https://www.seanoe.org/data/00980/109129/">TICON-4</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), adjusted for Fleetwood. Calculated with Neaps.</p></div></section>
+<script src="tides.js"></script>
+<script>{
+const $=i=>document.getElementById(i),H=36e5,M=6e4,Z='Europe/London';
+const F=o=>{const f=new Intl.DateTimeFormat('en-GB',{timeZone:Z,...o});return t=>f.format(t)};
+const hm=F({hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),long=F({weekday:'long',day:'numeric',month:'long',year:'numeric'}),dd=F({weekday:'short',day:'numeric'}),mon=F({month:'long',year:'numeric'}),wd=F({weekday:'short'}),pt=new Intl.DateTimeFormat('en-CA',{timeZone:Z,year:'numeric',month:'2-digit',day:'2-digit'});
+const key=t=>{const p=Object.fromEntries(pt.formatToParts(t).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`};
+const add=(k,n)=>{const d=new Date(k+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const start=k=>{const u=Date.parse(k+'T00:00Z');return key(u-H)===k?u-H:u};
+const addM=(m,n)=>{const d=new Date(m+'-01T12:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7)};
+const ok=k=>k>='2020-01-01'&&k<='2045-12-31';
+const shut=es=>es.filter(e=>e.high).map(e=>[e.t-2*H,e.t+2*H]);
+const dayOf=(k,es)=>{const a=start(k),b=start(add(k,1));return{a,b,t:es.filter(e=>e.t>=a&&e.t<b),c:shut(es).filter(w=>w[0]<b&&w[1]>a)}};
+const span=(w,a,b)=>w[0]<a?`Until ${hm(w[1])}`:w[1]>b?`From ${hm(w[0])}`:`${hm(w[0])}–${hm(w[1])}`;
+const dur=ms=>{const m=Math.max(1,Math.ceil(ms/M)),h=Math.floor(m/60);return (h?h+' hr ':'')+(m%60||!h?m%60+' min':'')};
+let day=key(Date.now()),month=day.slice(0,7),last=day;
+const level=(es,t)=>{for(let i=1;i<es.length;i++){const p=es[i-1],q=es[i];if(t>=p.t&&t<=q.t)return (p.h+q.h)/2+(p.h-q.h)/2*Math.cos(Math.PI*(t-p.t)/(q.t-p.t))}};
+function live(){
+ const n=Date.now(),k=key(n);if(k!==last){if(day===last){day=k;if(month===last.slice(0,7))month=k.slice(0,7);drawMonth()}last=k}
+ const es=Tide.extremes(n-15*H,n+30*H),ws=shut(es),w=ws.find(w=>n>=w[0]&&n<w[1]),nx=ws.find(w=>w[0]>n);
+ $('hero').className=w?'shut':'';$('state').textContent=w?'Bridge should be closed':'Bridge should be open';
+ $('until').textContent=w?`Due to open at ${hm(w[1])}, in ${dur(w[1]-n)}`:`Due to close at ${hm(nx[0])}, in ${dur(nx[0]-n)}`;
+ for(const [id,hi] of [['nh',true],['nl',false]]){const e=es.find(e=>e.t>n&&e.high===hi);$(id).innerHTML=`Next ${hi?'high':'low'} tide <b>${hm(e.t)}</b>${key(e.t)===k?'':' '+wd(e.t)}`}
+}
+function curve(){
+ const a=start(day),b=start(add(day,1)),es=Tide.extremes(a-15*H,b+15*H),d=dayOf(day,es),s=$('cv'),W=s.clientWidth||340,B=196,x=t=>(t-a)/(b-a)*W,y=h=>B-14-h/10.8*132;
+ let o='';
+ for(const w of d.c){const l=Math.max(0,x(w[0])),r=Math.min(W,x(w[1]));o+=`<rect x="${l}" y="0" width="${r-l}" height="${B}" fill="var(--red)" opacity=".2"/>`+(r-l>52?`<text x="${(l+r)/2}" y="18" text-anchor="middle" font-size="14" font-weight="600" fill="var(--red)">Closed</text>`:'')}
+ let p='';for(let i=0;i<=120;i++){const t=a+(b-a)*i/120;p+=(i?'L':'M')+x(t).toFixed(1)+' '+y(level(es,t)).toFixed(1)}
+ o+=`<path d="${p}L${W} ${B}L0 ${B}Z" fill="#2c8791" opacity=".55"/><path d="${p}" fill="none" stroke="light-dark(#0d4a52,#8fd3d6)" stroke-width="3"/>`;
+ for(const e of d.t){const X=Math.min(W-20,Math.max(20,x(e.t)));o+=`<text x="${X}" y="${y(e.h)+(e.high?-9:19)}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">${hm(e.t)}</text>`}
+ const n=Date.now();if(n>=a&&n<b)o+=`<line x1="${x(n)}" x2="${x(n)}" y1="26" y2="${B}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${x(n)}" cy="${y(level(es,n))}" r="7" fill="#f6dfa4" stroke="#10292d" stroke-width="2"/>`;
+ for(const h of [0,6,12,18,24])o+=`<text x="${h/24*W}" y="${B+20}" text-anchor="${h?h==24?'end':'middle':'start'}" font-size="14" fill="var(--soft)">${String(h).padStart(2,'0')}:00</text>`;
+ s.innerHTML=o;return d}
+function drawDay(){
+ const d=curve();$('dh').textContent=(day===key(Date.now())?'Today, ':'')+long(d.a+12*H);$('date').value=day;
+ $('tl').innerHTML=d.t.map(e=>`<li><span>${e.high?'High':'Low'} tide, ${e.h.toFixed(1)} m</span><span class="tm">${hm(e.t)}</span></li>`).join('');
+ const r=[];let c=d.a;for(const w of d.c){if(w[0]>c)r.push([0,c,w[0]]);r.push([1,...w]);c=w[1]}if(c<d.b)r.push([0,c,d.b]);
+ $('bl').innerHTML=r.map(([s,f,t])=>{const lab=f<=d.a?`Until ${hm(t)}`:t>=d.b?`From ${hm(f)}`:`${hm(f)}–${hm(t)}`;return `<li class="${s?'red':''}"><span>${s?'Closed':'Open'}</span><span class="tm">${lab}</span></li>`}).join('');
+ $('chk').innerHTML=`<a href="https://www.tidetimes.org.uk/fleetwood-tide-times-${day.replaceAll('-','')}">Check this date on Tide Times UK</a>. Its free predictions run about seven days ahead.`;
+ document.querySelectorAll('#mb tr').forEach(t=>t.classList.toggle('on',t.dataset.k===day))}
+function drawMonth(){
+ const f=month+'-01',l=addM(month,1)+'-01',es=Tide.extremes(start(f)-4*H,start(l)+4*H);let o='';
+ for(let k=f;k<l;k=add(k,1)){const d=dayOf(k,es),L=h=>d.t.filter(e=>e.high===h).map(e=>`<span>${hm(e.t)}</span>`).join('');
+  o+=`<tr data-k="${k}" class="${k===day?'on':''}"><td><button data-k="${k}">${dd(d.a+12*H)}</button></td><td>${L(true)}</td><td>${L(false)}</td><td>${d.c.map(w=>`<span>${span(w,d.a,d.b)}</span>`).join('')}</td></tr>`}
+ $('mb').innerHTML=o;$('mh').textContent=mon(Date.parse(f+'T12:00Z'));$('month').value=month}
+function go(k){if(!ok(k))return;day=k;if(k.slice(0,7)!==month){month=k.slice(0,7);drawMonth()}drawDay()}
+function goM(m){if(/^\d{4}-(0[1-9]|1[0-2])$/.test(m)&&ok(m+'-01')){month=m;drawMonth()}}
+$('date').addEventListener('change',e=>go(e.target.value));$('prev').onclick=()=>go(add(day,-1));$('nxt').onclick=()=>go(add(day,1));$('today').onclick=()=>go(key(Date.now()));
+$('month').addEventListener('change',e=>goM(e.target.value));$('mp').onclick=()=>goM(addM(month,-1));$('mn').onclick=()=>goM(addM(month,1));
+$('mb').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.k);$('dh').scrollIntoView({block:'start'})}};
+const boot=s=>{if(s&&ok(s.day||'')){day=s.day;month=s.month}live();drawMonth();drawDay();setInterval(()=>{const w=day;live();if(day!==w||day===key(Date.now()))drawDayLive()},20000);const ro=new ResizeObserver(()=>curve());ro.observe($('cv'));document.addEventListener('visibilitychange',()=>{if(!document.hidden){live();drawDayLive()}})};
+const drawDayLive=()=>{if(document.activeElement!==$('date'))drawDay();else curve()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>day===key(Date.now())&&month===day.slice(0,7)?{}:{day,month});
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
